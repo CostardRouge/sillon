@@ -91,6 +91,12 @@ history's turning points.
 - The genre filter and the genre figures in Stats. Spotify withholds genres from apps like this one, so they were
   always empty; the server also deletes the thousands of empty genre files it had stored.
 
+### Security
+
+- Friends can now share one Sillon safely: who you are signed in as is sealed by the server, so nobody
+  signed in to the same instance can make it show or overwrite another person's library. The first visit after
+  this update checks your account with Spotify once, without signing you out.
+
 ## [1.1.0] - 2026-10-22 — Habanera
 
 ### Added

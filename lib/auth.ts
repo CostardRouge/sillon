@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import type { NextResponse } from "next/server";
-import { COOKIE } from "./config";
+import { COOKIE, config } from "./config";
+import { signUserId, verifyUserId } from "./identity";
 import type { SpotifyTokens } from "./types";
 
 const isProd = process.env.NODE_ENV === "production";
@@ -16,9 +17,10 @@ export async function readSession() {
     // Scopes granted at authorization time. Empty for sessions minted before we
     // began tracking this — treated as "unknown" (never blocks) by callers.
     scope: c.get(COOKIE.scope)?.value ?? "",
-    // Spotify user id of the session owner. Empty for sessions minted before
-    // per-user isolation — resolved lazily (and cookied) by /api/me.
-    userId: c.get(COOKIE.userId)?.value ?? "",
+    // Spotify user id of the session owner, trusted only with the server's
+    // signature (lib/identity.ts). Empty when missing, unsigned or forged —
+    // then resolved from Spotify and cookied again, signed (lib/session.ts).
+    userId: verifyUserId(c.get(COOKIE.userId)?.value, config.clientSecret),
     // Display name for the account menu; empty for sessions minted before it
     // was stored (the menu falls back to a generic label until the next login).
     userName: c.get(COOKIE.userName)?.value ?? "",
@@ -27,7 +29,7 @@ export async function readSession() {
 
 /** Persist the Spotify user id (and, at login, display name) of the session owner. */
 export function writeUserIdCookie(res: NextResponse, userId: string, userName?: string) {
-  res.cookies.set(COOKIE.userId, userId, {
+  res.cookies.set(COOKIE.userId, signUserId(userId, config.clientSecret), {
     httpOnly: true,
     secure: isProd,
     sameSite: "lax",
