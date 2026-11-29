@@ -11,6 +11,8 @@ history's turning points.
 
 ### Added
 
+- **Forget my data**, in the account menu: deletes the copy of your library that Sillon keeps on the server
+  and in this browser, then logs you out. Your Spotify library is not touched.
 - The month opens as a **wall of covers**: each day that holds saves is an orange-numbered tile followed by its
   covers at full size. The days run from the 1st; a button beside the layout switch runs them from the last day
   instead. A short note explains the wall the first time, until you dismiss it.

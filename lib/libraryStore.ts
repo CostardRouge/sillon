@@ -80,3 +80,20 @@ export function writeLibrary(
     return false; // disk unavailable — the client keeps its local copy anyway
   }
 }
+
+/**
+ * Forget this account's server copy ("Forget my data" in the account menu).
+ * A missing file is already forgotten, so only a failure to unlink an
+ * existing one reports false.
+ */
+export function deleteLibrary(userId: string): boolean {
+  let ok = true;
+  for (const file of [fileFor(userId), fileFor(userId) + ".tmp"]) {
+    try {
+      fs.unlinkSync(file);
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code !== "ENOENT") ok = false;
+    }
+  }
+  return ok;
+}

@@ -12,6 +12,7 @@ import type { Album } from "@/lib/types";
 import {
   activeCooldown,
   appendUnique as appendUniqueItems,
+  clearJob,
   initialJob,
   loadJob,
   resumeOffset,
@@ -22,6 +23,7 @@ import {
 import {
   ANON_USER_ID,
   SCHEMA_VERSION,
+  clearSnapshot,
   loadSnapshot,
   saveSnapshot,
   type Snapshot,
@@ -109,6 +111,8 @@ interface SyncContextValue {
   pause: () => void;
   cancel: () => void;
   clearError: () => void;
+  /** Delete this account's copies (server, then this browser). False if the server one stayed. */
+  forget: () => Promise<boolean>;
 }
 
 const SyncContext = createContext<SyncContextValue | null>(null);
@@ -521,6 +525,24 @@ export default function SyncProvider({ children }: { children: React.ReactNode }
       patchJob({ status: "paused", error: null });
   }, [patchJob]);
 
+  const forget = useCallback(async () => {
+    // Stop a running sync first, or its next snapshot would write the
+    // library back right after it was deleted.
+    if (runningRef.current) cancelRef.current = true;
+    let serverOk = false;
+    try {
+      const r = await fetch("/api/library", { method: "DELETE", signal: AbortSignal.timeout(15000) });
+      serverOk = r.ok;
+    } catch {
+      // offline — reported to the caller, the local copy is still cleared
+    }
+    const userId = userIdRef.current;
+    await clearSnapshot(userId);
+    clearJob(userId);
+    setItems([]);
+    return serverOk;
+  }, [setItems]);
+
   return (
     <SyncContext.Provider
       value={{
@@ -534,6 +556,7 @@ export default function SyncProvider({ children }: { children: React.ReactNode }
         pause,
         cancel,
         clearError,
+        forget,
       }}
     >
       {children}

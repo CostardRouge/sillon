@@ -74,6 +74,15 @@ export function loadJob(userId: string): SyncJob | null {
   }
 }
 
+/** Drop this account's sync record from the browser ("Forget my data"). */
+export function clearJob(userId: string): void {
+  try {
+    localStorage.removeItem(jobKeyFor(userId));
+  } catch {
+    // ignore availability
+  }
+}
+
 export function saveJob(userId: string, job: SyncJob): void {
   try {
     localStorage.setItem(jobKeyFor(userId), JSON.stringify(job));

@@ -252,6 +252,12 @@ a { color: var(--accent); text-decoration: none; }
 .am-item .ico { width: 18px; height: 18px; }
 .am-item.danger { color: var(--danger); }
 .am-aside { margin-left: auto; font-size: 13px; color: var(--muted); }
+.am-forget { display: flex; flex-direction: column; gap: 10px; padding: 10px; font-size: 14px; line-height: 1.45; }
+.am-forget h3 { margin: 0; font-family: var(--display); font-size: 18px; font-weight: 800; letter-spacing: -.02em; }
+.am-forget p { margin: 0; }
+.am-forget .am-muted { color: var(--muted); }
+.am-forget .am-actions .btn { flex: 1; }
+.btn.danger { background: var(--danger); color: var(--bg); }
 .sync-dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; }
 
 /* ---- Buttons ---- */
