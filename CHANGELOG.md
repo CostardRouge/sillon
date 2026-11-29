@@ -9,6 +9,8 @@ history's turning points.
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-11-29 — Jive
+
 ### Added
 
 - **Forget my data**, in the account menu: deletes the copy of your library that Sillon keeps on the server
