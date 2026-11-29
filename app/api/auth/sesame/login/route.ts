@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import * as oidc from "openid-client";
 import { sesameClient, sesameSettings } from "@/lib/sesame";
-import { CALLBACK_PATH, FLOW_COOKIE, FLOW_PATH, FLOW_SECONDS, originFrom, safeNext, sealFlow } from "@/lib/sesameGate";
+import { CALLBACK_PATH, FLOW_COOKIE, FLOW_PATH, FLOW_SECONDS, originFrom, safeNext, sealFlow, signinUrl } from "@/lib/sesameGate";
 
 export const dynamic = "force-dynamic";
 
@@ -32,9 +32,7 @@ export async function GET(req: NextRequest) {
     });
     return res;
   } catch {
-    return new NextResponse("Sésame cannot be reached right now. Try again in a moment.", {
-      status: 503,
-      headers: { "content-type": "text/plain; charset=utf-8" },
-    });
+    // Sésame unreachable: /signin says so under the button, which tries again.
+    return NextResponse.redirect(new URL(signinUrl("failed", next), here), 303);
   }
 }

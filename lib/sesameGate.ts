@@ -96,7 +96,26 @@ export function originFrom(headers: Headers, fallback: string): string {
   return `${proto === "https" ? "https" : "http"}://${host}`;
 }
 
-/** Paths the gate leaves open: the round trip itself, the Docker healthcheck. */
+/**
+ * Paths the gate leaves open: the round trip itself, the Docker healthcheck,
+ * and SIGNIN_PATH — the one page a person sees when the round trip comes back
+ * badly (app/signin): it must answer without the gate, or a refusal would
+ * bounce straight back to Sésame. It shows the Sésame button and a sentence,
+ * nothing of anyone's library.
+ */
 export function gatePublic(pathname: string): boolean {
-  return pathname === "/api/health" || pathname === FLOW_PATH || pathname.startsWith(`${FLOW_PATH}/`);
+  return (
+    pathname === "/api/health" ||
+    pathname === SIGNIN_PATH ||
+    pathname === FLOW_PATH ||
+    pathname.startsWith(`${FLOW_PATH}/`)
+  );
+}
+
+/** Where a failed round trip lands, saying why (`?sesame=<code>`, lib/sesameErrors.ts). */
+export const SIGNIN_PATH = "/signin";
+
+/** The address of that page for one failure, keeping where the person was going. */
+export function signinUrl(code: "expired" | "refused" | "failed", next: string): string {
+  return `${SIGNIN_PATH}?sesame=${code}&next=${encodeURIComponent(safeNext(next))}`;
 }
