@@ -33,6 +33,7 @@ This file is the **always-loaded index**. The detail lives in `docs/memory/<topi
 
 ## Decisions at a glance (details in the topic files)
 
+- **Friends may use the instance** (2026-11-29): Spotify Development Mode caps an app at five users (owner included, each allow-listed in the dashboard), Sésame invites them to `sillon`, the signed `sp_uid` keeps accounts apart, and "Forget my data" deletes a person's copies. → `docs/memory/architecture.md`, `data-and-sync.md`
 - Sésame (the owner's OpenID Connect provider) can sit in FRONT of the whole app (`proxy.ts`, three `SESAME_*` variables, empty = off): it decides who may use the instance, the Spotify sign-in behind it still decides whose library — `docs/memory/architecture.md`.
 - **No genres** (2026-11-27): Spotify withholds them from this Development Mode app, directly and through search (measured on the Home Lab instance), and the owner refused any third-party source — the genre filter, sync phase, `/api/genres` and genre stats are removed; `instrumentation.ts` deletes the dead genre cache files at server start. → `docs/memory/spotify-api.md`
 - A long 429 is never retried into: it is surfaced as a typed error, recorded as a server-side cooldown, and the client pre-flights it before every sync request. → `docs/memory/spotify-api.md`
@@ -62,7 +63,9 @@ This file is the **always-loaded index**. The detail lives in `docs/memory/<topi
 - 2026-08-20 (rev. 2026-10-19) — `lib/spotify.ts`'s `[SYNC-DEBUG]` instrumentation (token refresh timings and every `apiGet` result, the granted scope string included) is behind `SYNC_DEBUG=1` now (`lib/debug.ts`): production consoles are quiet by default and the scope-drift investigation stays possible. Whether to delete it outright is the maintainer's call — only he knows whether that investigation is finished.
 - 2026-08-20 — `react-hooks/purity`, `react-hooks/set-state-in-effect` and `react-hooks/refs` are demoted to warnings in `eslint.config.mjs` with a comment calling each one "a genuine cleanup". Nobody has done that cleanup; the warnings are still there. Reworking those effects is its own change and needs the maintainer's go-ahead.
 - 2026-08-20 — the `typescript6` compatibility shim is meant to be dropped "once the tooling supports the TypeScript 7 API" (typescript-eslint issue #10940, per the README). Nothing tracks that upstream issue; someone has to check it periodically.
-- 2026-11-27 — After the genre removal deploys, the server log should show `[CACHE] removed N obsolete genre cache files` once, and the next completed sync should finally rewrite the server library copy (stale since 2026-09-28: the genre phase never let a sync finish). Only the owner can read that log.
+- 2026-11-29 — **The server copy of the owner's library still dates from 2026-09-28** (the genre purge ran: `removed 5682 obsolete genre cache files`): it is rewritten by his next completed sync on sillon.steeve.website. Until then a new browser restores a two-month-old library.
+- 2026-11-29 — **The rename's transition leftovers** (old CNAME, ingress line and Traefik redirect for `spotify-calendar.steeve.website`, the old Spotify Redirect URI, the old GHCR package) stay until the owner calls the transition over — `docs/memory/deployment.md`, "How production actually runs".
+- 2026-11-29 — **Google Safe Browsing review requested** for `steeve.website` (Deceptive pages + phishing on login); the cause was fixed first (`deployment.md`). Remove once Search Console shows no issue.
 
 ## Topic files — read before touching the area
 
