@@ -9,6 +9,12 @@ history's turning points.
 
 ## [Unreleased]
 
+### Changed
+
+- When signing in through Sésame goes wrong — access refused, a sign-in that took too long, Sésame out of reach —
+  Sillon now shows a page that says so in plain words, with « Sign in with Sésame », the same button every app of the
+  house shows, to try again. It used to show a bare line of text, or send you back to Sésame in a loop.
+
 ## [2.0.0] - 2026-11-29 — Jive
 
 ### Added

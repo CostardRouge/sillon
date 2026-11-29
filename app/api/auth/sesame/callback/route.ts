@@ -1,12 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import * as oidc from "openid-client";
 import { sesameClient, sesameSettings } from "@/lib/sesame";
-import { FLOW_COOKIE, FLOW_PATH, GATE_COOKIE, GATE_SECONDS, openFlow, originFrom, sealGate } from "@/lib/sesameGate";
+import { FLOW_COOKIE, FLOW_PATH, GATE_COOKIE, GATE_SECONDS, openFlow, originFrom, sealGate, signinUrl } from "@/lib/sesameGate";
 
 export const dynamic = "force-dynamic";
-
-const text = (body: string, status: number) =>
-  new NextResponse(body, { status, headers: { "content-type": "text/plain; charset=utf-8" } });
 
 /**
  * GET /api/auth/sesame/callback — Sésame's answer. Open (proxy.ts). The code
@@ -24,13 +21,14 @@ export async function GET(req: NextRequest) {
     res.cookies.set(FLOW_COOKIE, "", { path: FLOW_PATH, maxAge: 0 });
     return res;
   };
-  if (!flow) {
-    // Too old, or started in another browser: start again, once, from home.
-    return clearFlow(NextResponse.redirect(new URL("/api/auth/sesame/login?next=/", here), 303));
-  }
-  if (req.nextUrl.searchParams.has("error")) {
-    return clearFlow(text("Sésame did not let you in: ask for access to Spotify Calendar in Sésame.", 403));
-  }
+  // A failed round trip lands on /signin, which says why under the house's
+  // Sésame button (app/signin): never a plain-text page, and never straight
+  // back to Sésame, which looped when this browser kept no flow cookie.
+  const failed = (code: "expired" | "refused" | "failed") =>
+    clearFlow(NextResponse.redirect(new URL(signinUrl(code, flow?.next ?? "/"), here), 303));
+  // Too old, or started in another browser or tab.
+  if (!flow) return failed("expired");
+  if (req.nextUrl.searchParams.has("error")) return failed("refused");
   let sub: string | undefined;
   try {
     const current = new URL(`${here}${req.nextUrl.pathname}${req.nextUrl.search}`);
@@ -42,7 +40,7 @@ export async function GET(req: NextRequest) {
   } catch {
     sub = undefined;
   }
-  if (!sub) return clearFlow(text("Sésame's answer could not be checked. Go back and try again.", 400));
+  if (!sub) return failed("failed");
   const res = clearFlow(NextResponse.redirect(new URL(flow.next, here), 303));
   res.cookies.set(GATE_COOKIE, await sealGate(sub, settings.clientSecret), {
     httpOnly: true,
