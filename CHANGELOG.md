@@ -15,6 +15,12 @@ history's turning points.
   Sillon now shows a page that says so in plain words, with « Sign in with Sésame », the same button every app of the
   house shows, to try again. It used to show a bare line of text, or send you back to Sésame in a loop.
 
+### Security
+
+- Next.js is updated to 16.4.6, which closes seven moderate security advisories in 16.4.3 (cache entries
+  leaking or poisoned across visitors, HttpOnly cookies exposed on Edge routes, an SVG check bypassed in image
+  optimisation, responses mixed between clients when forwarded).
+
 ## [2.0.0] - 2026-11-29 — Jive
 
 ### Added
