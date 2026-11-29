@@ -20,6 +20,7 @@ type Name =
   | "github"
   | "logout"
   | "news"
+  | "forget"
   | "search";
 
 const PATHS: Record<Name, React.ReactNode> = {
@@ -91,6 +92,7 @@ const PATHS: Record<Name, React.ReactNode> = {
   ),
   logout: <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11" />,
   news: <path d="M4 6h16M4 12h10M4 18h7" />,
+  forget: <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" />,
   search: (
     <>
       <circle cx="11" cy="11" r="7" />

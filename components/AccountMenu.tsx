@@ -45,12 +45,21 @@ export default function AccountMenu({
   version: string;
   variant: "rail" | "avatar";
 }) {
-  const { job, items, isRunning, start, refresh, pause } = useSync();
+  const { job, items, isRunning, start, refresh, pause, forget } = useSync();
   const { theme, setTheme } = usePrefs();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const ref = useRef<HTMLDivElement>(null);
-  const close = useCallback(() => setOpen(false), []);
+  // "Forget my data" asks first, inside the menu: it deletes what this
+  // instance keeps (the server copy and this browser's), then signs out.
+  const [confirming, setConfirming] = useState(false);
+  const [forgetting, setForgetting] = useState(false);
+  const [forgetFailed, setForgetFailed] = useState(false);
+  const close = useCallback(() => {
+    setOpen(false);
+    setConfirming(false);
+    setForgetFailed(false);
+  }, []);
   useDismiss(ref, open, close);
 
   useEffect(() => {
@@ -81,6 +90,20 @@ export default function AccountMenu({
     window.location.href = "/login";
   }
 
+  async function forgetAndLogout() {
+    setForgetting(true);
+    setForgetFailed(false);
+    const ok = await forget();
+    if (!ok) {
+      // The browser copy is gone, the server one is not: say so and stay
+      // signed in, so the person can try again rather than believe it done.
+      setForgetting(false);
+      setForgetFailed(true);
+      return;
+    }
+    await logout();
+  }
+
   return (
     <div className={"account account-" + variant} ref={ref}>
       <button
@@ -88,7 +111,7 @@ export default function AccountMenu({
         aria-expanded={open}
         aria-haspopup="menu"
         aria-label={`Account: ${display}. ${status}, ${items.length} saves`}
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => (open ? close() : setOpen(true))}
       >
         <span className="avatar" aria-hidden="true">
           {initial}
@@ -114,6 +137,33 @@ export default function AccountMenu({
           <button className="account-scrim" aria-label="Close" onClick={close} />
           <div className="account-menu" role="menu" aria-label="Account">
             <span className="sheet-grip" aria-hidden="true" />
+            {confirming ? (
+              <div className="am-forget" role="alertdialog" aria-labelledby={`forget-${variant}`}>
+                <h3 id={`forget-${variant}`}>Forget my data?</h3>
+                <p>
+                  So it opens without a full sync, Sillon keeps a copy of your saved albums and songs on
+                  the server that runs it and in this browser. This deletes both, then logs you out.
+                </p>
+                <p className="am-muted">
+                  Your Spotify library is not touched. To also take back Sillon&apos;s access, remove it
+                  from <a href="https://www.spotify.com/account/apps/" target="_blank" rel="noreferrer">your Spotify apps</a>.
+                </p>
+                {forgetFailed && (
+                  <p className="err" role="alert">
+                    The copy on the server could not be deleted. This browser&apos;s copy is gone; try again.
+                  </p>
+                )}
+                <div className="am-actions">
+                  <button className="btn" onClick={() => setConfirming(false)} disabled={forgetting}>
+                    Cancel
+                  </button>
+                  <button className="btn danger" onClick={forgetAndLogout} disabled={forgetting}>
+                    {forgetting ? "Forgetting…" : "Forget and log out"}
+                  </button>
+                </div>
+              </div>
+            ) : (
+            <>
             <div className="am-head">
               <span className="avatar big" aria-hidden="true">
                 {initial}
@@ -179,10 +229,16 @@ export default function AccountMenu({
               <span className="am-aside">v{version}</span>
             </a>
             <div className="am-sep" />
+            <button className="am-item" role="menuitem" onClick={() => setConfirming(true)}>
+              <Icon name="forget" />
+              Forget my data
+            </button>
             <button className="am-item danger" role="menuitem" onClick={logout}>
               <Icon name="logout" />
               Log out
             </button>
+            </>
+            )}
           </div>
         </>
       )}

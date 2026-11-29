@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { writeTokenCookies, writeUserIdCookie } from "@/lib/auth";
 import { resolveUserId } from "@/lib/session";
-import { readLibrary, writeLibrary } from "@/lib/libraryStore";
+import { deleteLibrary, readLibrary, writeLibrary } from "@/lib/libraryStore";
 import { isDemo } from "@/lib/demo";
 import type { Album } from "@/lib/types";
 
@@ -58,4 +58,20 @@ export async function PUT(req: NextRequest) {
   if (resolved.refreshed) writeTokenCookies(res, resolved.refreshed);
   if (resolved.cookieMissing) writeUserIdCookie(res, resolved.userId);
   return res;
+}
+
+/**
+ * Forget this user's server copy — and only theirs: the id comes from the
+ * signed session (lib/identity.ts), never from the request. Answers 200 when
+ * nothing was stored, so the client can always go on to clear its own copy.
+ */
+export async function DELETE() {
+  if (isDemo()) return NextResponse.json({ ok: true });
+
+  const resolved = await resolveUserId();
+  if (!resolved) {
+    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  }
+  const ok = deleteLibrary(resolved.userId);
+  return NextResponse.json({ ok }, { status: ok ? 200 : 500 });
 }
